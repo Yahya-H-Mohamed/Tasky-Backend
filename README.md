@@ -1,161 +1,557 @@
 # Tasky - Backend
 
-Welcome to Tasky! A task management application where users can organise their personal tasks, manage deadlines and keep track of their progress. This repository contains the backend of Tasky, which was built using Django.
+Welcome to the Tasky backend!
 
-## Planning/Agile
+Tasky is a personal task management application that allows users to organise their tasks, deadlines and priorities in one place. The backend was developed using Django and Django REST Framework to provide an API that handles user authentication, task management and data storage.
 
-When planning this project, I wanted to create a simple task management app where users could create an account and manage their daily tasks in one place.
+[View the live website](https://tasky-frontend-ctgo.onrender.com)
 
-From this idea I was able to create several user stories, such as:
+[View the deployed backend](https://tasky-backend-f7d2.onrender.com/api/tasks/)
 
-- As a user, I can create an account so I can manage my own tasks.
-- As a user, I can create tasks so I can keep track of what I need to do.
-- As a user, I can edit or delete my tasks.
-- As a user, I can set deadlines and priorities for my tasks.
-- As a user, I can see which of my tasks are overdue.
+[View the frontend repository](https://github.com/Yahya-H-Mohamed/Tasky-Frontend)
 
-I used GitHub Projects to organise my user stories and split the development of the project into sprints.
+[View the Django admin panel](https://tasky-backend-f7d2.onrender.com/admin/)
 
-[Agile Project Board](https://github.com/users/Yahya-H-Mohamed/projects/5/views/1)
+## Table of Contents
+
+- [Project Goals](#project-goals)
+- [Agile Planning](#agile-planning)
+- [Database Design](#database-design)
+- [Features](#features)
+- [Technologies Used](#technologies-used)
+- [Testing](#testing)
+- [Bugs](#bugs)
+- [Deployment](#deployment)
+- [Security](#security)
+- [Version Control](#version-control)
+- [Future Improvements](#future-improvements)
+- [Credits](#credits)
+
+## Project Goals
+
+The aim of the backend is to provide a secure and reliable API that allows the Tasky frontend to communicate with the database.
+
+The main goals of the backend are:
+
+- Allow users to register and authenticate their accounts.
+- Allow users to create, view, edit and delete tasks.
+- Store user and task information in a database.
+- Allow tasks to be organised by priority, category and status.
+- Automatically identify overdue tasks.
+- Validate information received from the frontend.
+- Ensure users can only access and manage their own tasks.
+- Provide appropriate responses when requests succeed or fail.
+
+## Agile Planning
+
+GitHub Projects was used to plan and manage the development of Tasky using Agile methodology. User stories were organised into Todo, In Progress and Done columns to track development progress.
+
+[View the GitHub Projects board](https://github.com/users/Yahya-H-Mohamed/projects/5/views/1)
+
+### Sprints
+
+The project was divided into four sprints:
+
+- Sprint 1 - Planning and design.
+- Sprint 2 - Backend development.
+- Sprint 3 - Frontend development.
+- Sprint 4 - Deployment, testing and documentation.
+
+### User Stories
+
+The following user stories relate to the backend development:
+
+- As a user, I want to register an account so that I can manage my personal tasks. (Sprints 2 and 3)
+- As a user, I want to log in so that I can access my tasks. (Sprints 2 and 3)
+- As a user, I want to log out securely. (Sprints 2 and 3)
+- As a user, I want to view my personal tasks. (Sprints 2 and 3)
+- As a user, I want to create tasks. (Sprints 2 and 3)
+- As a user, I want to edit my tasks. (Sprints 2 and 3)
+- As a user, I want to delete tasks that I no longer need. (Sprints 2 and 3)
+- As a user, I want to manage the status of my tasks. (Sprints 2 and 3)
+- As a user, I want to set task priorities. (Sprints 2 and 3)
+- As a user, I want to categorise my tasks. (Sprints 2 and 3)
+- As a user, I want to identify overdue tasks. (Sprints 2 and 3)
+- As a user, I want my tasks to remain private. (Sprint 2)
+
+## Database Design
+
+SQLite was used during local development and PostgreSQL was used for the deployed application. The production database is hosted using Neon. The application uses Django's built-in User model and a custom Task model.
+
+### User Model
+
+Django's built-in User model is used to store user account information and provide authentication functionality.
+
+### Task Model
+
+The Task model was created to store the information associated with each task.
+
+The model contains the following fields:
+
+- Owner - A foreign key linking the task to its user.
+- Title - A required text field with a maximum length of 200 characters.
+- Description - An optional text field.
+- Due date - A required date field.
+- Priority - Low, Medium or High.
+- Category - Personal, Work, Study or Other.
+- Status - To Do, In Progress or Completed.
+- Created at - Automatically records when the task was created.
+- Updated at - Automatically records when the task was last updated.
+
+Each task belongs to one user, and a user can have multiple tasks. If a user is deleted, their associated tasks are also deleted.
+
+Tasks are ordered by their due date, with more recently created tasks displayed first when due dates are the same.
+
+### Overdue Logic
+
+The Task model contains a custom property called is_overdue. A task is considered overdue when its due date is earlier than the current date and its status is not Completed. This value is calculated automatically and returned through the API rather than being stored as a separate database field.
 
 ## Features
 
-- Users are able to register, log in and log out.
-- Registered users can create, view, edit and delete their own tasks.
-- Tasks can be assigned a due date, priority, category and status.
-- Tasks that have passed their due date and have not been completed are automatically marked as overdue.
-- Users cannot access or change tasks belonging to other users.
-- Admin users can manage users and tasks through the Django admin panel.
+### Registration
 
-## Database Models
+- Allows new users to create an account.
+- Requires a username, password and password confirmation.
+- Prevents duplicate usernames.
+- Validates passwords using Django's password validators.
+- Prevents registration when passwords do not match.
+- Stores passwords securely using Django's password hashing functionality.
 
-### User
+### Login
 
-I used Django's built-in User model to manage user accounts.
+- Allows registered users to authenticate using their username and password.
+- Returns an authentication token and username when login is successful.
+- Rejects incorrect login credentials.
 
-### Task
+### Logout
 
-I created a custom Task model which contains the following fields:
+- Allows authenticated users to log out.
+- Deletes the user's authentication token.
+- Prevents further authenticated requests using the deleted token.
 
-- Owner
-- Title
-- Description
-- Due date
-- Priority
-- Category
-- Status
-- Created at
-- Updated at
+### Task Management
 
-Each task belongs to one user, but a user can have multiple tasks.
+The API provides full CRUD functionality:
 
-## Packages and Technologies
+- Create - Allows authenticated users to create new tasks.
+- Read - Allows users to retrieve their personal tasks and individual task details.
+- Update - Allows users to edit existing tasks.
+- Delete - Allows users to remove tasks they no longer need.
 
-- Python 3.12
-- Django
-- Django REST Framework
-- Django CORS Headers
-- Python Dotenv
-- SQLite
-- Git
-- GitHub
+Task ownership is assigned automatically using the authenticated user when a task is created.
+
+### Task Organisation
+
+The API supports the following task priorities:
+
+- Low.
+- Medium.
+- High.
+
+The following categories are available:
+
+- Personal.
+- Work.
+- Study.
+- Other.
+
+Tasks can have the following statuses:
+
+- To Do.
+- In Progress.
+- Completed.
+
+The API returns this information to the frontend, where users can search and filter their tasks.
+
+### Serializers
+
+Django REST Framework serializers are used to validate incoming information and convert database records into JSON responses.
+
+The application uses two custom serializers:
+
+- TaskSerializer - Handles task information and validation, including the calculated overdue value.
+- RegisterSerializer - Handles account registration, password validation and password confirmation.
+
+Task ownership and automatically generated fields cannot be changed directly through the task serializer.
+
+### Views and Permissions
+
+Class-based views and generic views are used to handle API requests.
+
+The application uses the following views:
+
+- TaskList - Allows users to retrieve and create tasks.
+- TaskDetail - Allows users to retrieve, update and delete individual tasks.
+- RegisterView - Handles account registration.
+- LoginView - Handles authentication and returns a token.
+- LogoutView - Deletes the authentication token.
+
+Registration and login are available to unauthenticated users. Task management and logout require authentication.
+
+Task queries are filtered using the authenticated user to ensure users cannot access tasks belonging to other accounts.
+
+### Django Admin
+
+Django's built-in administration panel is used to manage users and tasks.
+
+The task administration panel allows administrators to:
+
+- View existing tasks and their owners.
+- View task due dates, priorities and statuses.
+- Search for tasks by title or owner.
+- Filter tasks by priority, category and status.
+- Manage database records.
+
+## Technologies Used
+
+### Languages
+
+- Python.
+- SQL.
+
+### Frameworks and Libraries
+
+- Django - Used to develop the backend application.
+- Django REST Framework - Used to create the API.
+- Django CORS Headers - Used to control cross-origin requests.
+- Python Dotenv - Used to load local environment variables.
+- Gunicorn - Used to run the deployed Django application.
+- WhiteNoise - Used to serve static files.
+- Psycopg - Used to connect Django to PostgreSQL.
+- DJ Database URL - Used to configure the production database connection.
+
+### Databases
+
+- SQLite - Used during local development.
+- PostgreSQL - Used for the deployed application.
+
+### Other Tools
+
+- Visual Studio Code - Used to write and edit code.
+- PowerShell - Used to run commands and manually test API requests.
+- Git - Used for version control.
+- GitHub - Used to store the project repository.
+- GitHub Projects - Used for Agile project management.
+- Pycodestyle - Used to check Python code against PEP8 standards.
+- Neon - Used to host the PostgreSQL database.
+- Render - Used to deploy the backend application.
 
 ## Testing
 
-### Manual Testing
+Manual and automated testing were carried out during development. The deployed backend was also tested to ensure its functionality matched the development version.
 
-I tested the backend locally using the Django REST Framework API and PowerShell. I created two separate accounts to test that users could only access their own tasks.
+### Manual Authentication Testing
 
-| Test                                   | Expected Result                      | Result |
-| -------------------------------------- | ------------------------------------ | ------ |
-| Register an account                    | Account is created                   | Pass   |
-| Log in with correct details            | Token is returned                    | Pass   |
-| Log in with incorrect details          | Login is rejected                    | Pass   |
-| Create a task                          | Task is created                      | Pass   |
-| View tasks                             | User's tasks are displayed           | Pass   |
-| Edit a task                            | Changes are saved                    | Pass   |
-| Delete a task                          | Task is removed                      | Pass   |
-| Set a due date in the past             | Incomplete task is marked as overdue | Pass   |
-| Complete an overdue task               | Task is no longer overdue            | Pass   |
-| Create a task without a title          | Validation error                     | Pass   |
-| Create a task with an invalid priority | Validation error                     | Pass   |
-| View tasks from a second account       | Other user's tasks are hidden        | Pass   |
-| Access another user's task             | 404 error                            | Pass   |
-| Edit another user's task               | 404 error                            | Pass   |
-| Delete another user's task             | 404 error                            | Pass   |
-| Log out                                | Token is deleted                     | Pass   |
-| Access tasks after logging out         | 401 error                            | Pass   |
-| Log in to Django admin                 | Admin panel is displayed             | Pass   |
+API requests were made using PowerShell to test authentication functionality.
+
+- Registered a new user using valid information. The account was created successfully.
+- Logged in using valid credentials. An authentication token and username were returned.
+- Attempted to log in using an incorrect password. The API rejected the request.
+- Used the authentication token to access protected task data. The request was successful.
+- Logged out and attempted to access tasks using the previous token. The API rejected the request with a 401 response.
+
+### Manual Task Management Testing
+
+Authenticated API requests were made to test task management functionality.
+
+- Created a task using valid information. The task was saved and returned by the API.
+- Retrieved the task list and checked that the newly created task was displayed.
+- Updated an existing task's title and status. The changes were saved and returned correctly.
+- Attempted to create a task without a title and with an invalid priority. The API rejected the invalid requests with a 400 response.
+- Changed an incomplete task's due date to a date in the past. The API returned the overdue value as true.
+- Changed the overdue task's status to Completed. The overdue value changed to false.
+- Deleted an existing task and retrieved the task list again. The deleted task was no longer returned.
+
+### Manual Task Privacy Testing
+
+Two separate user accounts were used to test task ownership and permissions.
+
+- Created a task using the first account and retrieved the task list using the second account. The first user's task was not returned.
+- Attempted to retrieve, edit and delete the first user's task using the second account. The API rejected these requests with 404 responses.
+- Retrieved the task list using the original account. The task remained available.
 
 ### Automated Testing
 
-As for automated testing, I created tests in the `tasks/tests.py` file.
+Django REST Framework's APITestCase was used to create automated tests for authentication, task management and permissions.
 
-- `test_register_user`: Checks that a user can register.
-- `test_password_mismatch`: Checks that passwords must match when registering.
-- `test_login`: Checks that a user can log in.
-- `test_unauthenticated_access`: Checks that users must be logged in to access tasks.
-- `test_create_task`: Checks that a task can be created.
-- `test_view_tasks`: Checks that tasks can be viewed.
-- `test_view_task_detail`: Checks that an individual task can be viewed.
-- `test_edit_task`: Checks that a task can be edited.
-- `test_delete_task`: Checks that a task can be deleted.
-- `test_missing_title`: Checks that a task requires a title.
-- `test_overdue_task`: Checks that an incomplete task is marked as overdue.
-- `test_completed_task_not_overdue`: Checks that completed tasks are not marked as overdue.
-- `test_other_user_cannot_view_task`: Checks that users cannot view another user's task.
-- `test_other_user_cannot_edit_task`: Checks that users cannot edit another user's task.
-- `test_other_user_cannot_delete_task`: Checks that users cannot delete another user's task.
+The tests are located in tasks/tests.py.
 
-To run the automated tests:
+The following functionality was tested:
 
-`python manage.py test`
+**Authentication**
 
-All 15 automated tests passed.
+- User registration.
+- Password confirmation mismatch.
+- User login.
+- Unauthenticated access to protected resources.
 
-## Local Deployment
+**Task Management**
 
-Steps for local deployment:
+- Creating a task.
+- Retrieving the task list.
+- Retrieving an individual task.
+- Editing a task.
+- Deleting a task.
+- Validation when a task title is missing.
+- Identifying overdue tasks.
+- Ensuring completed tasks are not marked as overdue.
 
-1. Clone this repository:
+**Task Privacy**
 
-   `git clone https://github.com/Yahya-H-Mohamed/Tasky-Backend`
+- Preventing users from viewing another user's task.
+- Preventing users from editing another user's task.
+- Preventing users from deleting another user's task.
 
-2. Open the project folder:
+The automated tests can be run using:
 
-   `cd Tasky-Backend`
+```bash
+python manage.py test
+```
 
-3. Create a virtual environment:
+All 15 automated tests passed during local development.
 
-   `python -m venv venv`
+### Django Admin Testing
 
-4. Activate the virtual environment (Windows PowerShell):
+The administration panel was tested locally and on the deployed backend.
 
-   `.\venv\Scripts\Activate.ps1`
+- Created a superuser and logged into the administration panel.
+- Checked that users and tasks were displayed.
+- Checked that task records were associated with the correct owners.
+- Confirmed that the deployed administration panel loaded with its styling.
+- Logged out of the administration panel.
 
-5. Install dependencies:
+### Code Validation
 
-   `pip install -r requirements.txt`
+Pycodestyle was used to check the Python code against PEP8 standards.
 
-6. Create a `.env` file containing a unique Django secret key and set `DEBUG=True` for local development.
+The following command was used:
 
-7. Apply migrations:
+```bash
+python -m pycodestyle tasks tasky manage.py --exclude=migrations,__pycache__
+```
 
-   `python manage.py migrate`
+The initial check identified missing newlines at the end of several Python files. These issues were corrected.
 
-8. Create a superuser if admin access is needed:
+Django's system check command was also used during development:
 
-   `python manage.py createsuperuser`
+```bash
+python manage.py check
+```
 
-9. Run the development server:
+### Deployed Application Testing
 
-   `python manage.py runserver`
+The deployed backend was tested using the deployed frontend, Django admin and the Neon database.
 
-## Frontend Repository
+- Registered and logged into production accounts.
+- Tested creating, viewing, editing and deleting tasks.
+- Checked that production database records reflected changes made through the frontend.
+- Tested task ownership using separate accounts.
+- Confirmed that unauthenticated requests to the task API were rejected.
+- Confirmed that the Django administration panel worked on the deployed backend.
+- Tested CORS using the deployed frontend origin and an unapproved origin. The approved origin received the appropriate CORS response header, while the unapproved origin did not.
 
-[Tasky Frontend](https://github.com/Yahya-H-Mohamed/Tasky-Frontend)
+The deployed backend behaved as expected during these tests.
+
+## Bugs
+
+The following issues were encountered during development and deployment:
+
+- Missing newlines at the end of several Python files were identified during code validation. These were fixed.
+- The initial allowed hostname configuration did not match the hostname assigned by Render. This was fixed by updating the ALLOWED_HOSTS environment variable.
+- An incorrectly formatted database connection string caused an error when connecting to the production database. This was fixed by using the correct PostgreSQL connection string.
+- A database hostname resolution issue was encountered when creating the production superuser. The connection was established and the superuser was created successfully.
+
+## Deployment
+
+### Local Deployment
+
+To run the backend locally on Windows:
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Yahya-H-Mohamed/Tasky-Backend.git
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd Tasky-Backend
+   ```
+
+3. Create a virtual environment using Python 3.12:
+
+   ```powershell
+   py -3.12 -m venv venv
+   ```
+
+4. Activate the virtual environment:
+
+   ```powershell
+   .\venv\Scripts\Activate.ps1
+   ```
+
+5. Install the required dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+6. Create a .env file in the root directory and add the following environment variables:
+
+   ```env
+   SECRET_KEY=your-local-secret-key
+   DEBUG=True
+   ALLOWED_HOSTS=localhost,127.0.0.1
+   CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+   ```
+
+   Replace the example secret key with your own securely generated Django secret key.
+
+7. Apply the database migrations:
+
+   ```bash
+   python manage.py migrate
+   ```
+
+8. Create a superuser if access to the administration panel is required:
+
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+9. Start the development server:
+
+   ```bash
+   python manage.py runserver
+   ```
+
+10. The backend will be available at:
+
+    ```text
+    http://127.0.0.1:8000/
+    ```
+
+11. Follow the local deployment instructions in the frontend repository to run the complete application.
+
+SQLite is used automatically when a DATABASE_URL environment variable is not provided.
+
+### Neon Database Deployment
+
+Neon was used to create and host the PostgreSQL database for the deployed application.
+
+The following steps were used:
+
+1. Create an account on Neon.
+2. Create a new project called Tasky.
+3. Select PostgreSQL and the Frankfurt region.
+4. Open the database connection settings.
+5. Copy the PostgreSQL database connection string.
+6. Store the connection string as the DATABASE_URL environment variable on Render.
+
+The database connection string contains sensitive information and should not be committed to GitHub.
+
+### Render Deployment
+
+The backend was deployed using Render as a Web Service.
+
+The following steps were used:
+
+1. Log into Render.
+2. Select New and then Web Service.
+3. Connect the Tasky backend GitHub repository.
+4. Select the main branch.
+5. Leave the root directory blank.
+6. Select Python as the runtime.
+7. Select the Frankfurt region.
+8. Select the Free instance type.
+9. Set the build command to:
+
+   ```bash
+   bash build.sh
+   ```
+
+10. Set the start command to:
+
+    ```bash
+    gunicorn tasky.wsgi:application --bind 0.0.0.0:$PORT
+    ```
+
+11. Add the following environment variables:
+
+    - SECRET_KEY - A securely generated production secret key.
+    - DEBUG - False.
+    - DATABASE_URL - The PostgreSQL connection string from Neon.
+    - PYTHON_VERSION - 3.12.8.
+    - ALLOWED_HOSTS - tasky-backend-f7d2.onrender.com.
+    - CSRF_TRUSTED_ORIGINS - https://tasky-backend-f7d2.onrender.com.
+    - CORS_ALLOWED_ORIGINS - https://tasky-frontend-ctgo.onrender.com.
+
+    The deployed frontend origin was added after the frontend had been deployed.
+
+12. Deploy the backend application.
+13. Check the deployment logs to confirm that the application started successfully.
+14. Test the deployed API and administration panel.
+15. Connect the deployed frontend to the backend API and test the complete application.
+
+### Build Script
+
+A build.sh file was created to automate the steps required during deployment.
+
+The build script performs the following actions:
+
+- Installs the required Python dependencies.
+- Collects Django static files.
+- Applies database migrations.
+
+Gunicorn is then used to run the deployed application.
+
+### Production Superuser
+
+A production superuser was created to allow access to the deployed Django administration panel. This was done using the local Django project with the production DATABASE_URL temporarily configured in PowerShell.
+
+The following command was used:
+
+```bash
+python manage.py createsuperuser
+```
+
+The temporary database environment variable should be removed after creating the production superuser so that local development continues to use SQLite.
+
+Production administrator credentials are not stored in the repository.
+
+## Security
+
+- Secret keys and database credentials are stored in environment variables.
+- Local environment files and the SQLite database are excluded from Git using the .gitignore file.
+- DEBUG is set to False in production.
+- Allowed hosts are configured for the deployed backend.
+- Passwords are securely hashed using Django's authentication system.
+- Token authentication is used to protect API resources.
+- Users can only access and manage their own tasks.
+- Authentication tokens are deleted when users successfully log out.
+- CORS is configured to allow the deployed frontend origin.
+- The deployed application uses HTTPS.
+- Secure session and CSRF cookies are enabled in production.
+
+## Version Control
+
+Git and GitHub were used throughout development. Changes were committed regularly with descriptive commit messages to track the development of the application.
+
+## Future Improvements
+
+The following features could be added in the future:
+
+- Support for task attachments.
+- Shared tasks between multiple users.
+- Recurring tasks.
+- Task reminder notifications.
+
+The application uses free hosting services, which may cause delays when the backend has been inactive.
 
 ## Credits
 
-- [Django Documentation](https://docs.djangoproject.com/en/5.2/) - Reference for Django models and user authentication.
-- [Django REST Framework Documentation](https://www.django-rest-framework.org/) - Reference for serializers, views, permissions and API testing.
+- [Django Documentation](https://docs.djangoproject.com/) - For guidance on models, authentication and project configuration.
+- [Django REST Framework Documentation](https://www.django-rest-framework.org/) - For serializers, views, permissions and API functionality.
+- [Render Documentation](https://render.com/docs) - For guidance on deploying the application.
+- [Neon Documentation](https://neon.tech/docs) - For configuring the PostgreSQL database.
