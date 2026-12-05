@@ -6,8 +6,6 @@ Tasky is a personal task management application that allows users to organise th
 
 [View the live website](https://tasky-frontend-ctgo.onrender.com)
 
-[View the deployed backend](https://tasky-backend-f7d2.onrender.com/api/tasks/)
-
 [View the frontend repository](https://github.com/Yahya-H-Mohamed/Tasky-Frontend)
 
 [View the Django admin panel](https://tasky-backend-f7d2.onrender.com/admin/)
